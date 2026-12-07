@@ -11,6 +11,7 @@ import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -23,6 +24,7 @@ import java.nio.charset.Charset;
 import java.util.Locale;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
+    private static final String VIRTUAL_HOST = "appassets.shenlunradar.local";
     private WebView webView;
     private TextToSpeech tts;
     private boolean ttsReady = false;
@@ -46,8 +48,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
-        settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
@@ -55,8 +55,31 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri != null && VIRTUAL_HOST.equalsIgnoreCase(uri.getHost())) {
+                    String path = uri.getPath();
+                    if (path == null || path.isEmpty() || "/".equals(path)) {
+                        path = "/index.html";
+                    }
+                    String assetPath = "www" + path;
+                    try {
+                        InputStream is = getAssets().open(assetPath);
+                        String mime = guessMime(assetPath);
+                        return new WebResourceResponse(mime, "UTF-8", is);
+                    } catch (Exception ignored) {
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                if (uri == null) return false;
+                if (VIRTUAL_HOST.equalsIgnoreCase(uri.getHost())) {
+                    return false;
+                }
                 String scheme = uri.getScheme();
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
                     try {
@@ -70,7 +93,18 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             }
         });
 
-        webView.loadUrl("file:///android_asset/www/index.html");
+        webView.loadUrl("https://" + VIRTUAL_HOST + "/index.html");
+    }
+
+    private String guessMime(String path) {
+        String lower = path.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".html")) return "text/html";
+        if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".js")) return "application/javascript";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".json")) return "application/json";
+        if (lower.endsWith(".png")) return "image/png";
+        return "application/octet-stream";
     }
 
     @Override

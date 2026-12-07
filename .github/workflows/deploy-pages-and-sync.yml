@@ -4,12 +4,11 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # Auto-sync latest official current-affairs news every 6 hours in the cloud!
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -26,18 +25,80 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build Linux-clean signed ShenlunRadar.apk (POSIX paths)
+        run: |
+          set -e
+          node scripts/build-android-assets.js
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT_DIR=$(ls -d "$SDK_ROOT"/build-tools/34.* | sort -V | tail -n 1)
+          ANDROID_JAR="$SDK_ROOT/platforms/android-34/android.jar"
+          echo "Using build-tools: $BT_DIR"
+          BUILD_DIR="android-standalone/build"
+          rm -rf "$BUILD_DIR"
+          mkdir -p "$BUILD_DIR/compiled_res" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" dist
+
+          "$BT_DIR/aapt2" compile --dir android-standalone/res -o "$BUILD_DIR/compiled_res/res.zip"
+          "$BT_DIR/aapt2" link -I "$ANDROID_JAR" \
+            --manifest android-standalone/AndroidManifest.xml \
+            -A android-standalone/assets \
+            --java "$BUILD_DIR/gen" \
+            -o "$BUILD_DIR/app-unaligned.apk" \
+            "$BUILD_DIR/compiled_res/res.zip"
+
+          javac -encoding UTF-8 --release 11 -classpath "$ANDROID_JAR" -d "$BUILD_DIR/classes" \
+            "$BUILD_DIR/gen/com/shenlunradar/app/R.java" \
+            android-standalone/src/com/shenlunradar/app/MainActivity.java
+
+          "$BT_DIR/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$BUILD_DIR/dex" $(find "$BUILD_DIR/classes" -name "*.class")
+          cp "$BUILD_DIR/dex/classes.dex" "$BUILD_DIR/classes.dex"
+          (cd "$BUILD_DIR" && jar -uf app-unaligned.apk classes.dex)
+          "$BT_DIR/zipalign" -f -p 4 "$BUILD_DIR/app-unaligned.apk" "$BUILD_DIR/app-aligned.apk"
+
+          keytool -genkeypair -noprompt \
+            -keystore "$BUILD_DIR/release.jks" \
+            -alias shenlun -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass shenlun2027 -keypass shenlun2027 \
+            -dname "CN=ShenlunRadar, OU=Study, O=Shenlun, L=Zhengzhou, ST=Henan, C=CN"
+
+          "$BT_DIR/apksigner" sign \
+            --ks "$BUILD_DIR/release.jks" --ks-key-alias shenlun \
+            --ks-pass pass:shenlun2027 --key-pass pass:shenlun2027 \
+            --out dist/ShenlunRadar.apk "$BUILD_DIR/app-aligned.apk"
+
+          "$BT_DIR/apksigner" verify --print-certs dist/ShenlunRadar.apk
+          unzip -l dist/ShenlunRadar.apk
+          # Verify strict POSIX forward-slash asset path
+          unzip -l dist/ShenlunRadar.apk | grep -q "assets/www/index.html"
+
       - name: Sync live authoritative news & build static site
         run: node scripts/build-gh-pages.js
+
+      - name: Upload built APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShenlunRadar-v1.0.1-APK
+          path: dist/ShenlunRadar.apk
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
