@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ShenlunRadar" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#B91C1C</item>
+        <item name="colorPrimaryDark">#991B1B</item>
+        <item name="colorAccent">#B91C1C</item>
+    </style>
+</resources>

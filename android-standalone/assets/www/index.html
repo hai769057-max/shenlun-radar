@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b91c1c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="申论雷达" />
+  <link rel="manifest"  />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  
+  <title>申论高分雷达 · ShenlunRadar</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">申</div>
+        <div>
+          <div class="brand-name">申论高分雷达</div>
+          <div class="brand-desc">安卓App · 苹果网页多端同步</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-btn active" data-tab="modules"><span>🧩</span><span>分模块生成</span></button>
+        <button class="nav-btn" data-tab="news"><span>🌐</span><span>联网时政热词</span></button>
+        <button class="nav-btn" data-tab="meetings"><span>🏛️</span><span>会议共性解读</span></button>
+        <button class="nav-btn" data-tab="provinces"><span>🗺️</span><span>24省考情预测</span></button>
+        <button class="nav-btn" data-tab="sync"><span>☁️</span><span>我的与多端同步</span></button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="sync-chip" id="sideSyncChip">同步码：SHENLUN2027</div>
+        <button class="btn btn-primary btn-block" id="btnSideSyncNews">🌐 一键联网更新时政</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <div class="mobile-brand-dot">申</div>
+          <div>
+            <h1 id="topTitle">申论分模块素材生成</h1>
+            <p id="topSub">5大题型 × 8大主题 · 口水话转规范词 · 免AI Key零费用</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-sm btn-outline" id="btnStopTts" style="display:none;">⏹ 停止朗读</button>
+          <button class="btn btn-sm btn-primary" id="btnTopSyncNews">🌐 更新时政</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: Modules Generator & Standard Phrases -->
+      <section class="tab-panel active" id="tab-modules">
+        <div class="card hero-card">
+          <div class="card-title-row">
+            <div>
+              <h2>按模块定制申论高分素材包</h2>
+              <p class="muted">选定题型与主题，可选叠加某省考情或一条最新时政新闻，一键生成考场可直接套用的答题骨架与官方表述</p>
+            </div>
+            <button class="btn btn-primary" id="btnGeneratePack">✨ 生成申论素材包</button>
+          </div>
+
+          <div class="selector-grid">
+            <div class="field">
+              <label>1. 选择申论题型模块</label>
+              <div class="chip-group" id="qTypeChips"></div>
+            </div>
+            <div class="field">
+              <label>2. 选择高频主题模块</label>
+              <div class="chip-group" id="themeChips"></div>
+            </div>
+          </div>
+
+          <div class="extra-selector-row">
+            <div class="field">
+              <label>3. 叠加目标省市考情（可选）</label>
+              <select id="genProvinceSelect">
+                <option value="">不限定具体省份（通用国省考视角）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>4. 结合最新联网时政热点（可选）</label>
+              <select id="genNewsSelect">
+                <option value="">不绑定单条新闻（按主题综合生成）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Result Card -->
+        <div class="card pack-result" id="packResultCard"></div>
+
+        <!-- Colloquial -> Official Standard Phrases Drill -->
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3>口水话 → 官方规范表述 速查与遮罩背诵</h3>
+              <p class="muted">开启「遮罩自测」后，先看大白话自己在脑中翻译成规范词，点击卡片揭晓答案</p>
+            </div>
+            <div class="inline-actions">
+              <label class="toggle-check">
+                <input type="checkbox" id="chkMaskMode" /> 🙈 遮罩自测模式
+              </label>
+              <select id="phraseThemeFilter" class="compact-select">
+                <option value="all">全部主题</option>
+              </select>
+            </div>
+          </div>
+          <div class="phrase-grid" id="phraseGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Live Online News & Official Expressions -->
+      <section class="tab-panel" id="tab-news">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h2>权威时政实时抓取 + 官方表述提炼</h2>
+              <p class="muted">联网拉取人民网、中新网等公开权威时政源，自动用规则引擎标出官方热词与对应申论主题，点击即可一键带入生成器</p>
+            </div>
+            <div class="inline-actions">
+              <button class="btn btn-outline btn-sm" id="btnManageSources">⚙ 订阅源管理</button>
+              <button class="btn btn-primary btn-sm" id="btnSyncNewsNow">🔄 立即联网拉取</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="newsSearchInput" placeholder="搜索时政标题、官方规范词（如：新质生产力、千万工程、基层减负）..." />
+            <select id="newsThemeFilter">
+              <option value="all">全部申论主题</option>
+            </select>
+          </div>
+
+          <div class="source-status-strip" id="sourceStatusStrip"></div>
+        </div>
+
+        <div class="news-list" id="newsList"></div>
+      </section>
+
+      <!-- TAB 3: Meetings Interpretation & Cross-Meeting Consensus -->
+      <section class="tab-panel" id="tab-meetings">
+        <!-- Cross-Meeting High-Frequency Consensus Board -->
+        <div class="card consensus-card">
+          <div class="card-title-row">
+            <div>
+              <h2>🔥 近几次重磅会议共同着重强调的高频议题</h2>
+              <p class="muted">横向比对最近多次国家级重磅会议与报告，自动汇总反复提及的核心议题、表述演进与申论/政治理论预测考法</p>
+            </div>
+            <div class="seg-control" id="consensusRangeBtns">
+              <button class="seg-btn active" data-recent="3">近3次会议</button>
+              <button class="seg-btn" data-recent="5">近5次会议</button>
+              <button class="seg-btn" data-recent="0">全部6次</button>
+            </div>
+          </div>
+          <div class="consensus-list" id="consensusList"></div>
+        </div>
+
+        <!-- Individual Landmark Meetings -->
+        <div class="section-caption">
+          <h3>最新重要会议与官方报告逐篇精读</h3>
+          <span class="muted">含必背官方原话、核心部署拆解与考法点拨</span>
+        </div>
+        <div class="meeting-grid" id="meetingGrid"></div>
+      </section>
+
+      <!-- TAB 4: 24 Provinces + National Exam Forecasts -->
+      <section class="tab-panel" id="tab-provinces">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h2>全国重点考区考情画像与命题预测（国考 + 24 省市）</h2>
+              <p class="muted">已按你的偏好涵盖国考与全国 24 个主要省市（不含西藏、新疆、甘肃、广西、青海、内蒙古、黑龙江）。支持设为目标考区多端同步置顶。</p>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="provinceSearchInput" placeholder="搜索省份、地方战略或预测主题（如：河南、重庆、中原农谷、数字重庆、百千万）..." />
+          </div>
+          <div class="chip-group" id="regionFilterChips" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="province-grid" id="provinceGrid"></div>
+      </section>
+
+      <!-- TAB 5: Multi-Device Sync & Personal Study Hub -->
+      <section class="tab-panel" id="tab-sync">
+        <div class="sync-grid">
+          <div class="card">
+            <h3>☁️ 安卓 App & 苹果浏览器多端同步</h3>
+            <p class="muted" style="margin:6px 0 12px;">在你的安卓 App、iPhone Safari 浏览器和电脑上输入同一个「同步码」，收藏素材、目标考区、个人笔记与打卡记录自动双向同步。</p>
+            <div class="inline-form">
+              <input type="text" id="syncCodeInput" placeholder="输入自定义同步码，如 SHENLUN2027" />
+              <button class="btn btn-primary" id="btnSwitchSyncCode">切换 / 拉取同步</button>
+            </div>
+
+            <div class="lan-box">
+              <div class="lan-box-title">📱 苹果 Safari / 安卓手机同 Wi-Fi 访问地址</div>
+              <div id="lanUrlsList" class="lan-urls"></div>
+              <div class="muted small" style="margin-top:6px;">
+                iPhone 用户在 Safari 打开上方局域网地址 → 点底部「分享」→「添加到主屏幕」，即可像原生 App 一样全屏使用！
+              </div>
+            </div>
+
+            <div class="checkin-box">
+              <div>
+                <strong id="checkinTitle">今日备考打卡</strong>
+                <div class="muted small" id="checkinSub">累计已打卡 0 天</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnDailyCheckin">✅ 今日打卡</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📝 备考随手记（实时同步）</h3>
+            <p class="muted small" style="margin-bottom:8px;">记录自己整理的申论金句、错因心得或本省热点素材</p>
+            <div class="form-stack">
+              <input type="text" id="noteTitleInput" placeholder="笔记标题（如：河南农业强省大作文开头模板）" />
+              <textarea id="noteContentInput" rows="4" placeholder="写下你的申论积累或复习感悟..."></textarea>
+              <button class="btn btn-primary btn-sm" id="btnSaveNote">保存并同步到云端</button>
+            </div>
+            <div class="saved-list" id="notesList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>⭐ 我的申论素材收藏本（多端同步）</h3>
+            <span class="muted small" id="bookmarksCount">共 0 条收藏</span>
+          </div>
+          <div class="saved-list" id="bookmarksList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar (iOS / Android App Feel) -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="bnav-btn active" data-tab="modules"><span>🧩</span><small>模块</small></button>
+      <button class="bnav-btn" data-tab="news"><span>🌐</span><small>时政</small></button>
+      <button class="bnav-btn" data-tab="meetings"><span>🏛️</span><small>会议</small></button>
+      <button class="bnav-btn" data-tab="provinces"><span>🗺️</span><small>省考</small></button>
+      <button class="bnav-btn" data-tab="sync"><span>☁️</span><small>同步</small></button>
+    </nav>
+  </div>
+
+  <!-- Modal: Manage RSS News Sources -->
+  <div class="modal-backdrop hidden" id="sourcesModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>管理公开权威时政 RSS 源</h3>
+        <button class="icon-btn" id="btnCloseSourcesModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="addSourceForm" class="form-stack" style="margin-bottom:14px;">
+          <input type="text" id="newSrcName" required placeholder="来源名称（如：人民网时政 / XX省政府要闻RSS）" />
+          <input type="url" id="newSrcUrl" required placeholder="公开 RSS 链接（http:// 或 https://）" />
+          <button type="submit" class="btn btn-primary btn-sm">+ 添加时政订阅源</button>
+        </form>
+        <div id="modalSourcesList" class="saved-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="js/bundle-data.js"></script>
+  <script src="js/standalone-app.js"></script>
+</body>
+</html>

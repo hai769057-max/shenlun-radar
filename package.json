@@ -1,0 +1,13 @@
+{
+  "name": "shenlun-radar",
+  "version": "1.0.0",
+  "description": "申论高分雷达：考公申论分模块素材生成、联网时政官方表述提炼、重磅会议共性解读与24省市考情预测（安卓App + 苹果/网页多端同步）",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

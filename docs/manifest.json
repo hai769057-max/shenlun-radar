@@ -1,0 +1,16 @@
+{
+  "name": "申论高分雷达 · ShenlunRadar",
+  "short_name": "申论雷达",
+  "description": "考公申论分模块素材生成、联网时政官方表述、重磅会议共性解读与24省市考情预测",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

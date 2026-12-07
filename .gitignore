@@ -1,0 +1,9 @@
+node_modules/
+/data/
+android-standalone/build/
+android-standalone/*.jks
+dist/*.idsig
+android/local.properties
+android/.gradle/
+android/app/build/
+.DS_Store
