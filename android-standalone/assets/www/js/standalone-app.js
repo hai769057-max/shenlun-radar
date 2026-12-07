@@ -6,7 +6,7 @@
     modules: ['申论分模块素材生成', '5大题型 × 8大主题 · 口水话转规范词 · 语音朗读'],
     news: ['联网时政新闻与官方表述', '自动提炼官方热词与规范表述，一键直通申论答题'],
     meetings: ['最新会议报告与共性解读', '横向梳理近几次重磅会议反复强调的高频议题与演进'],
-    provinces: ['全国24省市 + 国考 考情预测', '按考区精准掌握历年特点、地方政策热词与命题趋势'],
+    provinces: ['全国25省市 + 国考 考情预测', '按考区精准掌握历年特点、地方政策热词与命题趋势'],
     sync: ['我的收藏与离线/云端备份', '支持本地离线保存、导出导入备份及同步码对接'],
   };
 
@@ -695,7 +695,7 @@
     const rWrap = document.getElementById('regionFilterChips');
     const regions = ['all', ...state.regions];
     rWrap.innerHTML = regions.map((r) => `
-      <button class="chip ${state.selectedRegion === r ? 'active' : ''}" data-reg="${esc(r)}">${r === 'all' ? '全部考区(25)' : esc(r)}</button>
+      <button class="chip ${state.selectedRegion === r ? 'active' : ''}" data-reg="${esc(r)}">${r === 'all' ? '全部考区(26)' : esc(r)}</button>
     `).join('');
     rWrap.querySelectorAll('.chip').forEach((b) => {
       b.addEventListener('click', () => {
